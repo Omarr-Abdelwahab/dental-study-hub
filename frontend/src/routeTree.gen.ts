@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DrmTestRouteImport } from './routes/drm-test'
 import { Route as FreeSnippetsRouteImport } from './routes/free-snippets'
 import { Route as OfflineCourseRouteImport } from './routes/offline-course'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -42,6 +43,11 @@ const AuthRoute = AuthRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DrmTestRoute = DrmTestRouteImport.update({
+  id: '/drm-test',
+  path: '/drm-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FreeSnippetsRoute = FreeSnippetsRouteImport.update({
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
+  '/drm-test': typeof DrmTestRoute
   '/free-snippets': typeof FreeSnippetsRoute
   '/offline-course': typeof OfflineCourseRoute
   '/privacy': typeof PrivacyRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
+  '/drm-test': typeof DrmTestRoute
   '/free-snippets': typeof FreeSnippetsRoute
   '/offline-course': typeof OfflineCourseRoute
   '/privacy': typeof PrivacyRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
+  '/drm-test': typeof DrmTestRoute
   '/free-snippets': typeof FreeSnippetsRoute
   '/offline-course': typeof OfflineCourseRoute
   '/privacy': typeof PrivacyRoute
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/dashboard'
+    | '/drm-test'
     | '/free-snippets'
     | '/offline-course'
     | '/privacy'
@@ -167,6 +177,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/dashboard'
+    | '/drm-test'
     | '/free-snippets'
     | '/offline-course'
     | '/privacy'
@@ -183,6 +194,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/dashboard'
+    | '/drm-test'
     | '/free-snippets'
     | '/offline-course'
     | '/privacy'
@@ -200,6 +212,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
   DashboardRoute: typeof DashboardRoute
+  DrmTestRoute: typeof DrmTestRoute
   FreeSnippetsRoute: typeof FreeSnippetsRoute
   OfflineCourseRoute: typeof OfflineCourseRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -240,6 +253,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/drm-test': {
+      id: '/drm-test'
+      path: '/drm-test'
+      fullPath: '/drm-test'
+      preLoaderRoute: typeof DrmTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/free-snippets': {
@@ -320,6 +340,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
   DashboardRoute: DashboardRoute,
+  DrmTestRoute: DrmTestRoute,
   FreeSnippetsRoute: FreeSnippetsRoute,
   OfflineCourseRoute: OfflineCourseRoute,
   PrivacyRoute: PrivacyRoute,

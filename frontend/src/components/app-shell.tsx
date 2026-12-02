@@ -76,6 +76,9 @@ function NavLinks({ mobile = false }: { mobile?: boolean }) {
       <Link to="/free-snippets" className={cls} activeProps={{ className: `${cls} text-navy` }}>
         Free snippets
       </Link>
+      <Link to="/drm-test" className={cls} activeProps={{ className: `${cls} text-navy` }}>
+        DRM test
+      </Link>
       <a href="/#how-it-works" className={cls}>
         How it works
       </a>
