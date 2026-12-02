@@ -25,17 +25,15 @@ function DrmTestPage() {
             operating system being used.
           </p>
 
-          <div className="mt-8 overflow-hidden rounded-2xl border bg-black shadow-lift">
-            <div className="relative aspect-[4/3] w-full">
-              <iframe
-                className="absolute inset-0 h-full w-full"
-                src={KINESCOPE_DRM_TEST_URL}
-                title="Kinescope DRM test video"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock"
-                allowFullScreen
-              />
-            </div>
+          <div className="mt-8 w-full bg-black">
+            <iframe
+              className="block h-[clamp(320px,75vw,750px)] w-full border-0"
+              src={KINESCOPE_DRM_TEST_URL}
+              title="Kinescope DRM test video"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock"
+              allowFullScreen
+            />
           </div>
 
           <div className="mt-5 flex items-start gap-3 rounded-xl border bg-card p-4 text-sm leading-6 text-muted-foreground">

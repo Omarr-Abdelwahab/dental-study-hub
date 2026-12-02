@@ -188,12 +188,20 @@ function CourseDetailsPage() {
         <section id="preview" className="py-16 sm:py-20">
           <div className="container-page grid items-center gap-8 lg:grid-cols-[1.05fr_.95fr]">
             {preview.youtubeId ? (
-              <div className="overflow-hidden rounded-2xl bg-black shadow-lift">
-                <div
-                  className={isKinescopeSource(preview.youtubeId) ? "aspect-[4/3]" : "aspect-video"}
-                >
+              <div
+                className={
+                  isKinescopeSource(preview.youtubeId)
+                    ? "bg-black"
+                    : "overflow-hidden rounded-2xl bg-black shadow-lift"
+                }
+              >
+                <div className={isKinescopeSource(preview.youtubeId) ? "w-full" : "aspect-video"}>
                   <iframe
-                    className="h-full w-full"
+                    className={
+                      isKinescopeSource(preview.youtubeId)
+                        ? "block h-[clamp(320px,75vw,750px)] w-full border-0"
+                        : "h-full w-full"
+                    }
                     src={getVideoEmbedUrl(preview.youtubeId)}
                     title={`${preview.title} free preview`}
                     referrerPolicy="strict-origin-when-cross-origin"

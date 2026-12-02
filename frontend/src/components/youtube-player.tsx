@@ -111,21 +111,30 @@ export function YouTubePlayer({
     };
   }, [isIframeVideo, videoId]);
 
+  if (isKinescopeVideo) {
+    return (
+      <div className="w-full bg-black">
+        <iframe
+          className="block h-[clamp(320px,75vw,750px)] w-full border-0"
+          src={getVideoEmbedUrl(videoId)}
+          title="Lesson video"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock"
+          allowFullScreen
+        />
+      </div>
+    );
+  }
+
   if (isIframeVideo) {
     return (
-      <div
-        className={`relative overflow-hidden rounded-2xl bg-black ${isKinescopeVideo ? "aspect-[4/3]" : "aspect-video"}`}
-      >
+      <div className="relative aspect-video overflow-hidden rounded-2xl bg-black">
         <iframe
           className="h-full w-full"
           src={getVideoEmbedUrl(videoId)}
           title="Lesson video"
           referrerPolicy="strict-origin-when-cross-origin"
-          allow={
-            isKinescopeVideo
-              ? "autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock"
-              : "autoplay; fullscreen; picture-in-picture"
-          }
+          allow="autoplay; fullscreen; picture-in-picture"
           allowFullScreen
         />
       </div>
