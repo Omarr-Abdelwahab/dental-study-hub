@@ -47,6 +47,12 @@ function message(error: unknown) {
   if (/Course enrollment is not open/i.test(raw)) return "Course enrollment is not currently open.";
   if (/Invalid transfer reference/i.test(raw))
     return "Enter the transaction reference exactly as it appears in InstaPay.";
+  if (/Quiz answer key is unavailable/i.test(raw))
+    return "This quiz was updated without its grading key. Please ask an administrator to save the course again.";
+  if (/Every question must be answered/i.test(raw))
+    return "Please answer every question before submitting the quiz.";
+  if (/One or more answers are invalid/i.test(raw))
+    return "One or more quiz answers are no longer valid. Refresh the lesson and try again.";
   return raw || "Something went wrong. Please try again.";
 }
 

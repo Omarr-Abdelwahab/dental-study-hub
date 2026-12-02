@@ -141,6 +141,26 @@ try {
     "the existing-database hotfix must not reintroduce ambiguous SQL",
   );
 
+  const quizKeySyncMigration = await readFile(
+    path.join(root, "supabase/migrations/202612020001_sync_quiz_answer_keys.sql"),
+    "utf8",
+  );
+  assert.match(
+    quizKeySyncMigration,
+    /after insert or update of payload on public\.courses/i,
+    "saved course quizzes must update their protected answer keys",
+  );
+  assert.match(
+    quizKeySyncMigration,
+    /insert into public\.quiz_answer_keys[\s\S]*from public\.courses/i,
+    "existing course quizzes must have their protected answer keys repaired",
+  );
+  assert.match(
+    quizKeySyncMigration,
+    /delete from public\.quiz_answer_keys where course_id = new\.id/i,
+    "removed quizzes must not leave stale answer keys",
+  );
+
   const migration = await readFile(
     path.join(root, "supabase/migrations/202610220001_instapay_review_hardening.sql"),
     "utf8",
