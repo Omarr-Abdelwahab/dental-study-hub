@@ -35,12 +35,14 @@ const safeVideoSource = z
           "youtu.be",
           "youtube-nocookie.com",
           "drive.google.com",
+          "kinescope.io",
+          "www.kinescope.io",
         ].includes(url.hostname)
       );
     } catch {
       return false;
     }
-  }, "Use a YouTube or Google Drive video ID or HTTPS URL.");
+  }, "Use a YouTube, Google Drive, or Kinescope video ID/URL.");
 
 const quizQuestion = z.object({
   id,

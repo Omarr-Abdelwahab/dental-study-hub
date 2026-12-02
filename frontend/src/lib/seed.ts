@@ -1,7 +1,7 @@
 import { freeSnippets } from "@/content/free-snippets";
 import type { AppState, Course, Lesson, QuizQuestion, Section } from "./types";
 
-const ORAL_PATHOLOGY_PREVIEW_ID = "18LzMsmxRMLavUvezyMRfyJNRFPspmHFV";
+const ORAL_PATHOLOGY_PREVIEW_ID = "https://kinescope.io/embed/m6Vy7f3KHqcqsfahw39Ksc";
 const DENTAL_ANATOMY_PREVIEW_ID = "1DsnnNtvcVYqch0AG7s0lJNm5oLmipbMz";
 const PHARMACOLOGY_PREVIEW_ID = "1iwn_3-lJ5c8aRhYJdI1-y7ZbvXgWl0Jw";
 const RADIOLOGY_PREVIEW_ID = "1L7BPD0R5u5JEXrpKA-5kjC7CxnIVscYN";

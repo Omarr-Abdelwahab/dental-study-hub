@@ -39,7 +39,7 @@ import {
   lastActivityInCourse,
 } from "@/lib/selectors";
 import { useStore } from "@/lib/use-store";
-import { getVideoEmbedUrl } from "@/lib/video-source";
+import { getVideoEmbedUrl, isKinescopeSource } from "@/lib/video-source";
 
 export const Route = createFileRoute("/courses/$slug")({ component: CourseDetailsPage });
 
@@ -189,14 +189,16 @@ function CourseDetailsPage() {
           <div className="container-page grid items-center gap-8 lg:grid-cols-[1.05fr_.95fr]">
             {preview.youtubeId ? (
               <div className="overflow-hidden rounded-2xl bg-black shadow-lift">
-                <div className="aspect-video">
+                <div
+                  className={isKinescopeSource(preview.youtubeId) ? "aspect-[4/3]" : "aspect-video"}
+                >
                   <iframe
                     className="h-full w-full"
                     src={getVideoEmbedUrl(preview.youtubeId)}
                     title={`${preview.title} free preview`}
                     referrerPolicy="strict-origin-when-cross-origin"
                     loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allow="autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock"
                     allowFullScreen
                   />
                 </div>

@@ -1224,7 +1224,7 @@ function CurriculumEditor({
                     }
                   />
                   <LabeledInput
-                    label="Video source (YouTube or Google Drive ID/URL)"
+                    label="Video source (YouTube, Google Drive, or Kinescope ID/URL)"
                     value={lesson.youtubeId}
                     onChange={(value) => updateLesson(section.id, lesson.id, { youtubeId: value })}
                   />

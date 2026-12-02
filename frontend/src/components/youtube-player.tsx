@@ -1,7 +1,7 @@
 import { LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { getVideoEmbedUrl, isGoogleDriveSource } from "@/lib/video-source";
+import { getVideoEmbedUrl, isGoogleDriveSource, isKinescopeSource } from "@/lib/video-source";
 import { loadYouTubeApi, type YouTubePlayerHandle } from "@/lib/youtube-api";
 
 export function YouTubePlayer({
@@ -26,9 +26,11 @@ export function YouTubePlayer({
   startAtRef.current = startAt;
 
   const isDriveVideo = isGoogleDriveSource(videoId);
+  const isKinescopeVideo = isKinescopeSource(videoId);
+  const isIframeVideo = isDriveVideo || isKinescopeVideo;
 
   useEffect(() => {
-    if (isDriveVideo) {
+    if (isIframeVideo) {
       setReady(true);
       return;
     }
@@ -107,17 +109,23 @@ export function YouTubePlayer({
       }
       playerRef.current = null;
     };
-  }, [isDriveVideo, videoId]);
+  }, [isIframeVideo, videoId]);
 
-  if (isDriveVideo) {
+  if (isIframeVideo) {
     return (
-      <div className="relative aspect-video overflow-hidden rounded-2xl bg-black">
+      <div
+        className={`relative overflow-hidden rounded-2xl bg-black ${isKinescopeVideo ? "aspect-[4/3]" : "aspect-video"}`}
+      >
         <iframe
           className="h-full w-full"
           src={getVideoEmbedUrl(videoId)}
-          title="Free lesson video"
+          title="Lesson video"
           referrerPolicy="strict-origin-when-cross-origin"
-          allow="autoplay; fullscreen; picture-in-picture"
+          allow={
+            isKinescopeVideo
+              ? "autoplay; fullscreen; picture-in-picture; encrypted-media; gyroscope; accelerometer; clipboard-write; screen-wake-lock"
+              : "autoplay; fullscreen; picture-in-picture"
+          }
           allowFullScreen
         />
       </div>
