@@ -16,6 +16,7 @@
     "lint": "npm run lint --workspace @dental-study-hub/frontend",
     "format": "npm run format --workspace @dental-study-hub/frontend",
     "launch:check": "node scripts/launch-check.mjs",
+    "kinescope:drm": "node scripts/configure-kinescope-drm.mjs",
     "typecheck": "npm run typecheck --workspace @dental-study-hub/frontend",
     "check": "npm run check --workspace @dental-study-hub/frontend"
   }

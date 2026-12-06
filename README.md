@@ -59,3 +59,26 @@ Administrator workflow:
 
 Videos removed upstream are marked unavailable during synchronization; course assignments are never
 silently deleted. Legacy lessons without a mixed-content sequence continue using the PDF-only viewer.
+
+### Configure the project DRM authorization backend
+
+The guarded CLI reads `KINESCOPE_API_TOKEN` and `KINESCOPE_DRM_BASIC_AUTH` from the process or the
+git-ignored `.env.local` file. Start with non-mutating commands:
+
+```powershell
+npm run kinescope:drm -- plan --site-url "https://YOUR-DOMAIN" --project-id "YOUR_PROJECT_ID"
+npm run kinescope:drm -- inspect --site-url "https://YOUR-DOMAIN" --project-id "YOUR_PROJECT_ID"
+npm run kinescope:drm -- test --site-url "https://YOUR-DOMAIN" --project-id "YOUR_PROJECT_ID"
+```
+
+For a positive enrollment test, temporarily add an enrolled student's current Supabase access JWT as
+`KINESCOPE_DRM_TEST_TOKEN` in `.env.local`, then add `--video-id "ASSIGNED_VIDEO_ID"` to the test
+command. The script never logs credentials. The live `PUT` is refused unless the positive test is
+configured and `--approve` exactly matches the project ID:
+
+```powershell
+npm run kinescope:drm -- apply --site-url "https://YOUR-DOMAIN" --project-id "YOUR_PROJECT_ID" --video-id "ASSIGNED_VIDEO_ID" --approve "YOUR_PROJECT_ID"
+```
+
+Afterward, `verify` performs a read-only check of the callback URL, Basic Auth username, and strict
+mode. Remove `KINESCOPE_DRM_TEST_TOKEN` from `.env.local` after verification.
