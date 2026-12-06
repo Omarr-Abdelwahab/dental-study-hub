@@ -52,19 +52,60 @@ const quizQuestion = z.object({
   explanation: z.string().trim().max(2_000).optional(),
 });
 
-const lesson = z.object({
-  id,
-  title: z.string().trim().min(1).max(200),
-  description: z.string().trim().max(5_000),
-  durationMin: z.number().int().min(0).max(1_440),
-  youtubeId: safeVideoSource,
-  pdfUrl: safeResource.nullable().optional(),
-  pdfName: z.string().max(255).nullable().optional(),
-  allowDownload: z.boolean(),
-  isPreview: z.boolean(),
-  published: z.boolean(),
-  quiz: z.array(quizQuestion).max(100),
-});
+const contentItem = z.discriminatedUnion("type", [
+  z.object({
+    id,
+    type: z.literal("slide"),
+    page: z.number().int().min(1).max(10_000),
+  }),
+  z.object({
+    id,
+    type: z.literal("kinescope-video"),
+    kinescopeVideoId: z.string().regex(/^[A-Za-z0-9_-]{6,100}$/),
+    title: z.string().trim().min(1).max(300),
+    placement: z.enum(["standalone", "overlay"]),
+    slidePage: z.number().int().min(1).max(10_000).optional(),
+    x: z.number().min(0).max(100).optional(),
+    y: z.number().min(0).max(100).optional(),
+    width: z.number().min(10).max(100).optional(),
+    height: z.number().min(10).max(100).optional(),
+  }),
+]);
+
+const lesson = z
+  .object({
+    id,
+    title: z.string().trim().min(1).max(200),
+    description: z.string().trim().max(5_000),
+    durationMin: z.number().int().min(0).max(1_440),
+    youtubeId: safeVideoSource,
+    pdfUrl: safeResource.nullable().optional(),
+    pdfName: z.string().max(255).nullable().optional(),
+    allowDownload: z.boolean(),
+    isPreview: z.boolean(),
+    published: z.boolean(),
+    contentItems: z.array(contentItem).max(10_000).optional(),
+    quiz: z.array(quizQuestion).max(100),
+  })
+  .superRefine((value, context) => {
+    const ids = value.contentItems?.map((item) => item.id) ?? [];
+    if (new Set(ids).size !== ids.length) {
+      context.addIssue({
+        code: "custom",
+        path: ["contentItems"],
+        message: "Content item IDs must be unique.",
+      });
+    }
+    value.contentItems?.forEach((item, index) => {
+      if (item.type === "kinescope-video" && item.placement === "overlay" && !item.slidePage) {
+        context.addIssue({
+          code: "custom",
+          path: ["contentItems", index, "slidePage"],
+          message: "Embedded videos require a slide page.",
+        });
+      }
+    });
+  });
 
 const section = z.object({
   id,

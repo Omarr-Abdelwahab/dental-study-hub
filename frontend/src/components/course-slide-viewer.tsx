@@ -6,47 +6,99 @@ import {
   Layers3,
   LoaderCircle,
   Minimize2,
+  PlayCircle,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/lib/supabase";
+import type { KinescopeContentItem, LessonContentItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function CourseSlideViewer({ pdfUrl, title }: { pdfUrl: string; title: string }) {
+function KinescopeFrame({ item }: { item: KinescopeContentItem }) {
+  const [source, setSource] = useState(`https://kinescope.io/embed/${item.kinescopeVideoId}`);
+  useEffect(() => {
+    let active = true;
+    void supabase?.auth.getSession().then(({ data }) => {
+      const token = data.session?.access_token;
+      if (active && token)
+        setSource(
+          `https://kinescope.io/embed/${item.kinescopeVideoId}?drmauthtoken=${encodeURIComponent(token)}`,
+        );
+    });
+    return () => {
+      active = false;
+    };
+  }, [item.kinescopeVideoId]);
+  return (
+    <iframe
+      key={source}
+      src={source}
+      title={item.title}
+      className="h-full w-full border-0"
+      allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+      allowFullScreen
+      loading="lazy"
+      referrerPolicy="strict-origin-when-cross-origin"
+    />
+  );
+}
+
+export function CourseSlideViewer({
+  pdfUrl,
+  title,
+  contentItems,
+  onProgress,
+}: {
+  pdfUrl: string | null;
+  title: string;
+  contentItems?: LessonContentItem[];
+  onProgress?: (position: number, percent: number, watchedDelta: number) => void;
+}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const renderTaskRef = useRef<RenderTask | null>(null);
   const [document, setDocument] = useState<PDFDocumentProxy | null>(null);
-  const [page, setPage] = useState(1);
   const [pageCount, setPageCount] = useState(1);
+  const [index, setIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
+  const sequence = useMemo<LessonContentItem[]>(
+    () =>
+      contentItems?.length
+        ? contentItems
+        : Array.from({ length: pageCount }, (_, page) => ({
+            id: `legacy-slide-${page + 1}`,
+            type: "slide" as const,
+            page: page + 1,
+          })),
+    [contentItems, pageCount],
+  );
+  const item = sequence[Math.min(index, sequence.length - 1)];
+  const slidePage =
+    item?.type === "slide" ? item.page : item?.placement === "overlay" ? item.slidePage : undefined;
 
   useEffect(() => {
     let cancelled = false;
     let destroyLoadingTask: (() => void) | undefined;
-
     setDocument(null);
-    setPage(1);
-    setIsLoading(true);
+    setIndex(0);
+    setIsLoading(Boolean(pdfUrl));
     setError(false);
-
+    if (!pdfUrl) return;
     void import("pdfjs-dist")
       .then(async (pdfjs) => {
         pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
-        const loadingTask = pdfjs.getDocument(pdfUrl);
-        destroyLoadingTask = () => void loadingTask.destroy();
-        const loadedDocument = await loadingTask.promise;
-        if (cancelled) {
-          await loadedDocument.destroy();
-          return;
-        }
-        setDocument(loadedDocument);
-        setPageCount(loadedDocument.numPages);
+        const task = pdfjs.getDocument(pdfUrl);
+        destroyLoadingTask = () => void task.destroy();
+        const loaded = await task.promise;
+        if (cancelled) return void loaded.destroy();
+        setDocument(loaded);
+        setPageCount(loaded.numPages);
       })
       .catch(() => {
         if (!cancelled) {
@@ -54,7 +106,6 @@ export function CourseSlideViewer({ pdfUrl, title }: { pdfUrl: string; title: st
           setIsLoading(false);
         }
       });
-
     return () => {
       cancelled = true;
       destroyLoadingTask?.();
@@ -64,40 +115,32 @@ export function CourseSlideViewer({ pdfUrl, title }: { pdfUrl: string; title: st
   useEffect(() => {
     const container = viewportRef.current;
     const canvas = canvasRef.current;
-    if (!document || !container || !canvas) return;
-
+    if (!document || !container || !canvas || !slidePage) return;
     let cancelled = false;
     let animationFrame = 0;
-
     const draw = async () => {
       renderTaskRef.current?.cancel();
-      const pdfPage = await document.getPage(page);
+      const pdfPage = await document.getPage(Math.min(document.numPages, Math.max(1, slidePage)));
       if (cancelled) return;
-
       const original = pdfPage.getViewport({ scale: 1 });
       const fitScale = Math.min(
         container.clientWidth / original.width,
         container.clientHeight / original.height,
       );
       const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-      const renderViewport = pdfPage.getViewport({ scale: fitScale * pixelRatio });
+      const viewport = pdfPage.getViewport({ scale: fitScale * pixelRatio });
       const context = canvas.getContext("2d", { alpha: false });
       if (!context) return;
-
-      canvas.width = Math.floor(renderViewport.width);
-      canvas.height = Math.floor(renderViewport.height);
+      canvas.width = Math.floor(viewport.width);
+      canvas.height = Math.floor(viewport.height);
       canvas.style.width = `${Math.floor(original.width * fitScale)}px`;
       canvas.style.height = `${Math.floor(original.height * fitScale)}px`;
-
       setIsLoading(true);
-      const renderTask = pdfPage.render({
-        canvas,
-        canvasContext: context,
-        viewport: renderViewport,
-      });
-      renderTaskRef.current = renderTask;
+      setError(false);
+      const task = pdfPage.render({ canvas, canvasContext: context, viewport });
+      renderTaskRef.current = task;
       try {
-        await renderTask.promise;
+        await task.promise;
         if (!cancelled) setIsLoading(false);
       } catch (renderError) {
         if (renderError instanceof Error && renderError.name !== "RenderingCancelledException") {
@@ -106,50 +149,45 @@ export function CourseSlideViewer({ pdfUrl, title }: { pdfUrl: string; title: st
         }
       }
     };
-
-    const scheduleDraw = () => {
-      window.cancelAnimationFrame(animationFrame);
-      animationFrame = window.requestAnimationFrame(() => void draw());
+    const schedule = () => {
+      cancelAnimationFrame(animationFrame);
+      animationFrame = requestAnimationFrame(() => void draw());
     };
-    const observer = new ResizeObserver(scheduleDraw);
+    const observer = new ResizeObserver(schedule);
     observer.observe(container);
-    scheduleDraw();
-
+    schedule();
     return () => {
       cancelled = true;
       observer.disconnect();
-      window.cancelAnimationFrame(animationFrame);
+      cancelAnimationFrame(animationFrame);
       renderTaskRef.current?.cancel();
     };
-  }, [document, isFullscreen, page]);
+  }, [document, isFullscreen, slidePage]);
 
   useEffect(() => {
-    const handleFullscreen = () =>
+    const listener = () =>
       setIsFullscreen(globalThis.document.fullscreenElement === stageRef.current);
-    globalThis.document.addEventListener("fullscreenchange", handleFullscreen);
-    return () => globalThis.document.removeEventListener("fullscreenchange", handleFullscreen);
+    globalThis.document.addEventListener("fullscreenchange", listener);
+    return () => globalThis.document.removeEventListener("fullscreenchange", listener);
   }, []);
+  useEffect(() => {
+    if (sequence.length) onProgress?.(index + 1, ((index + 1) / sequence.length) * 100, 0);
+  }, [index, onProgress, sequence.length]);
 
-  const goTo = (nextPage: number) => {
-    setPage(Math.min(pageCount, Math.max(1, nextPage)));
-  };
-
-  const toggleFullscreen = async () => {
-    if (globalThis.document.fullscreenElement) {
-      await globalThis.document.exitFullscreen();
-    } else {
-      await stageRef.current?.requestFullscreen();
-    }
-  };
+  const goTo = (next: number) => setIndex(Math.min(sequence.length - 1, Math.max(0, next)));
+  const toggleFullscreen = async () =>
+    globalThis.document.fullscreenElement
+      ? globalThis.document.exitFullscreen()
+      : stageRef.current?.requestFullscreen();
 
   return (
     <div
       ref={stageRef}
       tabIndex={0}
-      aria-label={`${title} slide viewer`}
+      aria-label={`${title} course content viewer`}
       onKeyDown={(event) => {
-        if (event.key === "ArrowLeft") goTo(page - 1);
-        if (event.key === "ArrowRight") goTo(page + 1);
+        if (event.key === "ArrowLeft") goTo(index - 1);
+        if (event.key === "ArrowRight") goTo(index + 1);
       }}
       className={cn(
         "relative overflow-hidden rounded-3xl border border-border/70 bg-card shadow-lift outline-none ring-primary/20 focus-visible:ring-4",
@@ -158,40 +196,44 @@ export function CourseSlideViewer({ pdfUrl, title }: { pdfUrl: string; title: st
     >
       <div className="h-1 bg-muted">
         <div
-          className="h-full bg-primary transition-[width] duration-300"
-          style={{ width: `${(page / pageCount) * 100}%` }}
+          className="h-full bg-primary transition-[width]"
+          style={{ width: `${sequence.length ? ((index + 1) / sequence.length) * 100 : 0}%` }}
         />
       </div>
-
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b bg-card px-3 py-2.5 sm:px-5 sm:py-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-brand-foreground">
-            <Layers3 className="size-4" />
+            {item?.type === "kinescope-video" ? (
+              <PlayCircle className="size-4" />
+            ) : (
+              <Layers3 className="size-4" />
+            )}
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-extrabold text-navy">Course slides</p>
+            <p className="truncate text-sm font-extrabold text-navy">
+              {item?.type === "kinescope-video" ? item.title : "Course slides"}
+            </p>
             <p className="text-xs font-semibold text-muted-foreground">
-              Slide {page} of {pageCount}
+              Content {index + 1} of {sequence.length}
             </p>
           </div>
         </div>
-
         <div className="flex items-center gap-1.5">
           <Button
             variant="outline"
             size="icon"
-            aria-label="Previous slide"
-            disabled={page === 1}
-            onClick={() => goTo(page - 1)}
+            aria-label="Previous content"
+            disabled={index === 0}
+            onClick={() => goTo(index - 1)}
           >
             <ChevronLeft />
           </Button>
           <Button
             variant="outline"
             size="icon"
-            aria-label="Next slide"
-            disabled={page === pageCount}
-            onClick={() => goTo(page + 1)}
+            aria-label="Next content"
+            disabled={index >= sequence.length - 1}
+            onClick={() => goTo(index + 1)}
           >
             <ChevronRight />
           </Button>
@@ -205,7 +247,6 @@ export function CourseSlideViewer({ pdfUrl, title }: { pdfUrl: string; title: st
           </Button>
         </div>
       </div>
-
       <div
         ref={viewportRef}
         className={cn(
@@ -213,16 +254,36 @@ export function CourseSlideViewer({ pdfUrl, title }: { pdfUrl: string; title: st
           isFullscreen && "aspect-auto flex-1",
         )}
       >
-        <canvas ref={canvasRef} className="block max-h-full max-w-full bg-white shadow-2xl" />
-        {isLoading && !error && (
-          <div className="absolute inset-0 grid place-items-center bg-slate-950/75 text-white backdrop-blur-sm">
+        {slidePage && (
+          <canvas ref={canvasRef} className="block max-h-full max-w-full bg-white shadow-2xl" />
+        )}
+        {item?.type === "kinescope-video" && item.placement === "standalone" && (
+          <div className="absolute inset-0">
+            <KinescopeFrame item={item} />
+          </div>
+        )}
+        {item?.type === "kinescope-video" && item.placement === "overlay" && (
+          <div
+            className="absolute overflow-hidden rounded-lg bg-black shadow-2xl"
+            style={{
+              left: `${item.x ?? 55}%`,
+              top: `${item.y ?? 55}%`,
+              width: `${item.width ?? 40}%`,
+              height: `${item.height ?? 35}%`,
+            }}
+          >
+            <KinescopeFrame item={item} />
+          </div>
+        )}
+        {slidePage && isLoading && !error && (
+          <div className="absolute inset-0 grid place-items-center bg-slate-950/75 text-white">
             <div className="text-center">
               <LoaderCircle className="mx-auto size-7 animate-spin text-brand-foreground" />
-              <p className="mt-3 text-sm font-bold">Preparing slide...</p>
+              <p className="mt-3 text-sm font-bold">Preparing content…</p>
             </div>
           </div>
         )}
-        {error && (
+        {error && slidePage && (
           <div className="absolute inset-0 grid place-items-center bg-slate-950 px-6 text-center text-white">
             <div>
               <AlertCircle className="mx-auto size-8 text-warning" />
@@ -232,26 +293,22 @@ export function CourseSlideViewer({ pdfUrl, title }: { pdfUrl: string; title: st
           </div>
         )}
       </div>
-
       <div className="shrink-0 border-t bg-card px-3 py-3 sm:px-5 sm:py-4">
         <div className="flex items-center gap-3">
-          <span className="w-8 text-center text-xs font-extrabold text-navy">{page}</span>
+          <span className="w-8 text-center text-xs font-extrabold text-navy">{index + 1}</span>
           <input
             type="range"
             min={1}
-            max={pageCount}
-            value={page}
-            onChange={(event) => goTo(Number(event.target.value))}
-            aria-label="Choose slide"
+            max={Math.max(1, sequence.length)}
+            value={index + 1}
+            onChange={(event) => goTo(Number(event.target.value) - 1)}
+            aria-label="Choose course content"
             className="h-1.5 min-w-0 flex-1 cursor-pointer accent-primary"
           />
           <span className="w-8 text-center text-xs font-bold text-muted-foreground">
-            {pageCount}
+            {sequence.length}
           </span>
         </div>
-        <p className="mt-2 hidden text-center text-[11px] font-semibold text-muted-foreground sm:block">
-          Use the controls or your keyboard arrows to move between slides
-        </p>
       </div>
     </div>
   );

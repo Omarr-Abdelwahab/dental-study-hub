@@ -26,14 +26,18 @@ export function toPublicCourse(course: Course): Course {
     ...safe,
     sections: safe.sections.map((section) => ({
       ...section,
-      lessons: section.lessons.map((lesson) => ({
-        ...lesson,
-        youtubeId: lesson.isPreview ? lesson.youtubeId : "",
-        pdfUrl: null,
-        pdfName: null,
-        allowDownload: false,
-        quiz: [],
-      })),
+      lessons: section.lessons.map((lesson) => {
+        const { contentItems, ...safeLesson } = lesson;
+        return {
+          ...safeLesson,
+          youtubeId: lesson.isPreview ? lesson.youtubeId : "",
+          ...(lesson.isPreview && contentItems ? { contentItems } : {}),
+          pdfUrl: null,
+          pdfName: null,
+          allowDownload: false,
+          quiz: [],
+        };
+      }),
     })),
   };
 }

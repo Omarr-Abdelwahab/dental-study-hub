@@ -53,7 +53,9 @@ try {
         if (lesson.pdfUrl) {
           const pdfPath = path.join(frontendRoot, "public", lesson.pdfUrl.replace(/^\//, ""));
           await access(pdfPath);
-          const signature = await readFile(pdfPath).then((buffer) => buffer.subarray(0, 5).toString());
+          const signature = await readFile(pdfPath).then((buffer) =>
+            buffer.subarray(0, 5).toString(),
+          );
           assert.equal(signature, "%PDF-", `${lesson.pdfUrl} must be a valid PDF`);
         }
 
@@ -91,6 +93,75 @@ try {
   assert.equal(paidLessonCount, 7, "the catalog must contain seven paid lessons");
   assert.equal(questionCount, 28, "the catalog must contain 28 quiz questions");
 
+  const mixedCourse = structuredClone(starterCourses[0]);
+  const mixedLesson = mixedCourse.sections
+    .flatMap((section) => section.lessons)
+    .find((lesson) => !lesson.isPreview);
+  assert.ok(mixedLesson, "a paid lesson is required for mixed-content validation");
+  mixedLesson.contentItems = [
+    { id: "content-slide-1", type: "slide", page: 1 },
+    {
+      id: "content-video-1",
+      type: "kinescope-video",
+      kinescopeVideoId: "video_test_001",
+      title: "Practical demonstration",
+      placement: "standalone",
+    },
+    {
+      id: "content-video-2",
+      type: "kinescope-video",
+      kinescopeVideoId: "video_test_002",
+      title: "Embedded demonstration",
+      placement: "overlay",
+      slidePage: 2,
+      x: 55,
+      y: 55,
+      width: 40,
+      height: 35,
+    },
+  ];
+  const parsedMixedCourse = parseFullCourse(mixedCourse);
+  assert.equal(
+    toStudentCourse(parsedMixedCourse)
+      .sections.flatMap((section) => section.lessons)
+      .find((lesson) => lesson.id === mixedLesson.id).contentItems.length,
+    3,
+    "enrolled students must receive the ordered mixed-content sequence",
+  );
+  assert.equal(
+    toPublicCourse(parsedMixedCourse)
+      .sections.flatMap((section) => section.lessons)
+      .find((lesson) => lesson.id === mixedLesson.id).contentItems,
+    undefined,
+    "paid Kinescope assignments must not leak into the public catalog",
+  );
+
+  const kinescopeMigration = await readFile(
+    path.join(root, "supabase/migrations/202612060001_kinescope_content.sql"),
+    "utf8",
+  );
+  assert.match(kinescopeMigration, /id text primary key/i, "Kinescope IDs must prevent duplicates");
+  assert.match(
+    kinescopeMigration,
+    /on conflict \(id\) do update/i,
+    "repeated synchronization must update rather than duplicate videos",
+  );
+  assert.match(
+    kinescopeMigration,
+    /set available = false/i,
+    "removed upstream videos must be retained and marked unavailable",
+  );
+  assert.doesNotMatch(
+    kinescopeMigration,
+    /delete from public\.kinescope_videos/i,
+    "synchronization must not delete assigned video records",
+  );
+  assert.match(
+    kinescopeMigration,
+    /not public\.is_admin\(\)/i,
+    "video synchronization must independently enforce administrator access",
+  );
+
   const quizMigration = await readFile(
     path.join(root, "supabase/migrations/202610220003_quiz_grading_feedback.sql"),
     "utf8",
@@ -100,7 +171,9 @@ try {
       if (!lesson.quiz.length) continue;
       assert.ok(quizMigration.includes(`'${lesson.id}'`), `${lesson.id} needs a server answer key`);
       assert.ok(
-        quizMigration.includes(JSON.stringify(lesson.quiz.map((question) => question.correctIndex))),
+        quizMigration.includes(
+          JSON.stringify(lesson.quiz.map((question) => question.correctIndex)),
+        ),
         `${lesson.id} server answers must match the bundled quiz`,
       );
     }

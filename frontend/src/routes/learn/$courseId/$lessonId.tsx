@@ -371,8 +371,14 @@ function LessonPage() {
               <TabsContent value="slides" className="mt-5">
                 {!canUseMaterials ? (
                   <LockedMaterial text="Enroll in the course to view the lesson slides." />
-                ) : lesson.pdfUrl ? (
-                  <CourseSlideViewer pdfUrl={lesson.pdfUrl} title={lesson.title} />
+                ) : lesson.pdfUrl ||
+                  lesson.contentItems?.some((item) => item.type === "kinescope-video") ? (
+                  <CourseSlideViewer
+                    pdfUrl={lesson.pdfUrl ?? null}
+                    title={lesson.title}
+                    {...(lesson.contentItems ? { contentItems: lesson.contentItems } : {})}
+                    onProgress={handleProgress}
+                  />
                 ) : (
                   <div className="rounded-2xl border border-dashed bg-card p-10 text-center">
                     <FileText className="mx-auto size-8 text-muted-foreground" />

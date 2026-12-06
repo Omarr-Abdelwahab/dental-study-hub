@@ -21,6 +21,42 @@ export interface QuizQuestion {
   explanation?: string;
 }
 
+export interface SlideContentItem {
+  id: string;
+  type: "slide";
+  page: number;
+}
+
+export interface KinescopeContentItem {
+  id: string;
+  type: "kinescope-video";
+  kinescopeVideoId: string;
+  title: string;
+  placement: "standalone" | "overlay";
+  slidePage?: number;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+}
+
+export type LessonContentItem = SlideContentItem | KinescopeContentItem;
+
+export interface KinescopeVideo {
+  id: string;
+  title: string;
+  embedUrl: string;
+  thumbnailUrl: string | null;
+  durationSec: number;
+  projectId: string | null;
+  folderId: string | null;
+  status: string;
+  sourceCreatedAt: string | null;
+  sourceUpdatedAt: string | null;
+  available: boolean;
+  lastSeenAt: string;
+}
+
 export interface Lesson {
   id: string;
   title: string;
@@ -32,6 +68,8 @@ export interface Lesson {
   allowDownload: boolean;
   isPreview: boolean;
   published: boolean;
+  /** Ordered mixed slide/video sequence. Missing means the legacy PDF-only viewer. */
+  contentItems?: LessonContentItem[];
   quiz: QuizQuestion[];
 }
 

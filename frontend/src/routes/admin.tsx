@@ -8,6 +8,7 @@ import {
   CircleDollarSign,
   CreditCard,
   Eye,
+  Film,
   LayoutDashboard,
   LockKeyhole,
   LogOut,
@@ -30,6 +31,7 @@ import { toast } from "sonner";
 
 import { BrandMark, FullPageLoading } from "@/components/app-shell";
 import { CourseStatusBadge } from "@/components/course-card";
+import { KinescopeVideoLibrary, LessonContentEditor } from "@/components/kinescope-admin";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -86,13 +88,14 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/admin")({ component: AdminPage });
 
-type AdminTab = "overview" | "courses" | "students" | "payments" | "announcements";
+type AdminTab = "overview" | "courses" | "videos" | "students" | "payments" | "announcements";
 type CourseFilter = "all" | PublishState;
 type PaymentFilter = "all" | PaymentStatus;
 
 const navigation: { id: AdminTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "courses", label: "Courses", icon: BookOpen },
+  { id: "videos", label: "Video library", icon: Film },
   { id: "students", label: "Students", icon: Users },
   { id: "payments", label: "Payments", icon: CreditCard },
   { id: "announcements", label: "Announcements", icon: Megaphone },
@@ -506,6 +509,10 @@ function AdminWorkspace({ user }: { user: User }) {
                 </div>
               </div>
             </section>
+          )}
+
+          {tab === "videos" && (
+            <KinescopeVideoLibrary courses={state.courses} saveCourse={saveCourse} />
           )}
 
           {tab === "students" && (
@@ -1271,6 +1278,11 @@ function CurriculumEditor({
                     </Label>
                   ))}
                 </div>
+
+                <LessonContentEditor
+                  lesson={lesson}
+                  onChange={(contentItems) => updateLesson(section.id, lesson.id, { contentItems })}
+                />
 
                 <div className="mt-5 border-t pt-4">
                   <div className="flex items-center justify-between gap-3">

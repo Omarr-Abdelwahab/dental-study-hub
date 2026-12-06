@@ -23,6 +23,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as CheckoutCourseIdRouteImport } from './routes/checkout/$courseId'
 import { Route as CoursesIndexRouteImport } from './routes/courses/index'
 import { Route as CoursesSlugRouteImport } from './routes/courses/$slug'
+import { Route as ApiKinescopeDrmRouteImport } from './routes/api/kinescope/drm'
 import { Route as LearnCourseIdLessonIdRouteImport } from './routes/learn/$courseId/$lessonId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -95,6 +96,11 @@ const CoursesSlugRoute = CoursesSlugRouteImport.update({
   path: '/courses/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiKinescopeDrmRoute = ApiKinescopeDrmRouteImport.update({
+  id: '/api/kinescope/drm',
+  path: '/api/kinescope/drm',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LearnCourseIdLessonIdRoute = LearnCourseIdLessonIdRouteImport.update({
   id: '/learn/$courseId/$lessonId',
   path: '/learn/$courseId/$lessonId',
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/checkout/$courseId': typeof CheckoutCourseIdRoute
   '/courses/$slug': typeof CoursesSlugRoute
   '/courses/': typeof CoursesIndexRoute
+  '/api/kinescope/drm': typeof ApiKinescopeDrmRoute
   '/learn/$courseId/$lessonId': typeof LearnCourseIdLessonIdRoute
 }
 export interface FileRoutesByTo {
@@ -133,6 +140,7 @@ export interface FileRoutesByTo {
   '/checkout/$courseId': typeof CheckoutCourseIdRoute
   '/courses/$slug': typeof CoursesSlugRoute
   '/courses': typeof CoursesIndexRoute
+  '/api/kinescope/drm': typeof ApiKinescopeDrmRoute
   '/learn/$courseId/$lessonId': typeof LearnCourseIdLessonIdRoute
 }
 export interface FileRoutesById {
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   '/checkout/$courseId': typeof CheckoutCourseIdRoute
   '/courses/$slug': typeof CoursesSlugRoute
   '/courses/': typeof CoursesIndexRoute
+  '/api/kinescope/drm': typeof ApiKinescopeDrmRoute
   '/learn/$courseId/$lessonId': typeof LearnCourseIdLessonIdRoute
 }
 export interface FileRouteTypes {
@@ -170,6 +179,7 @@ export interface FileRouteTypes {
     | '/checkout/$courseId'
     | '/courses/$slug'
     | '/courses/'
+    | '/api/kinescope/drm'
     | '/learn/$courseId/$lessonId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/checkout/$courseId'
     | '/courses/$slug'
     | '/courses'
+    | '/api/kinescope/drm'
     | '/learn/$courseId/$lessonId'
   id:
     | '__root__'
@@ -204,6 +215,7 @@ export interface FileRouteTypes {
     | '/checkout/$courseId'
     | '/courses/$slug'
     | '/courses/'
+    | '/api/kinescope/drm'
     | '/learn/$courseId/$lessonId'
   fileRoutesById: FileRoutesById
 }
@@ -222,6 +234,7 @@ export interface RootRouteChildren {
   CheckoutCourseIdRoute: typeof CheckoutCourseIdRoute
   CoursesSlugRoute: typeof CoursesSlugRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
+  ApiKinescopeDrmRoute: typeof ApiKinescopeDrmRoute
   LearnCourseIdLessonIdRoute: typeof LearnCourseIdLessonIdRoute
 }
 
@@ -325,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoursesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/kinescope/drm': {
+      id: '/api/kinescope/drm'
+      path: '/api/kinescope/drm'
+      fullPath: '/api/kinescope/drm'
+      preLoaderRoute: typeof ApiKinescopeDrmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/learn/$courseId/$lessonId': {
       id: '/learn/$courseId/$lessonId'
       path: '/learn/$courseId/$lessonId'
@@ -350,6 +370,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutCourseIdRoute: CheckoutCourseIdRoute,
   CoursesSlugRoute: CoursesSlugRoute,
   CoursesIndexRoute: CoursesIndexRoute,
+  ApiKinescopeDrmRoute: ApiKinescopeDrmRoute,
   LearnCourseIdLessonIdRoute: LearnCourseIdLessonIdRoute,
 }
 export const routeTree = rootRouteImport
