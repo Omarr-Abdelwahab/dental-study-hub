@@ -68,10 +68,14 @@ function parseArguments(argv) {
   };
 }
 
-function credentials() {
+function credentials(command) {
   const apiToken = process.env.KINESCOPE_API_TOKEN ?? "";
   const basic = process.env.KINESCOPE_DRM_BASIC_AUTH ?? "";
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(apiToken)) {
+  const needsApiToken = new Set(["inspect", "apply", "verify"]).has(command);
+  if (
+    needsApiToken &&
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(apiToken)
+  ) {
     throw new Error("KINESCOPE_API_TOKEN is missing or is not a UUID.");
   }
   if (!/^[\x21-\x7e]+:[\x21-\x7e]+$/.test(basic)) {
@@ -92,7 +96,9 @@ function redacted(value) {
   return Object.fromEntries(
     Object.entries(value).map(([key, entry]) => [
       key,
-      /password|token|authorization|secret/i.test(key) ? "[REDACTED]" : redacted(entry),
+      /username|password|token|authorization|secret/i.test(key)
+        ? "[REDACTED]"
+        : redacted(entry),
     ]),
   );
 }
@@ -197,7 +203,7 @@ async function testEndpoint(callbackUrl, basic, videoId) {
 async function main() {
   await loadLocalEnvironment();
   const args = parseArguments(process.argv.slice(2));
-  const secret = credentials();
+  const secret = credentials(args.command);
   const desired = {
     url: args.callbackUrl,
     username: secret.username,
