@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   Bell,
@@ -48,8 +48,6 @@ function StudentDashboard() {
 
   if (!hydrated) return <FullPageLoading />;
 
-  if (user?.role === "admin") return <Navigate to="/admin" replace />;
-
   if (!user) {
     return (
       <div className="min-h-screen bg-secondary/35">
@@ -79,9 +77,16 @@ function StudentDashboardContent({ user }: { user: User }) {
   const { state } = useStore();
 
   const view = useMemo(() => {
-    const enrolledCourses = state.courses.filter((course) => isEnrolled(state, user.id, course.id));
-    const activeCourses = enrolledCourses.filter((course) => isAccessActive(course));
-    const expiredCourses = enrolledCourses.filter((course) => !isAccessActive(course));
+    const enrolledCourses =
+      user.role === "admin"
+        ? state.courses
+        : state.courses.filter((course) => isEnrolled(state, user.id, course.id));
+    const activeCourses =
+      user.role === "admin"
+        ? enrolledCourses
+        : enrolledCourses.filter((course) => isAccessActive(course));
+    const expiredCourses =
+      user.role === "admin" ? [] : enrolledCourses.filter((course) => !isAccessActive(course));
     const recentProgress = lastWatched(state, user.id);
     const recentActive = recentProgress.find((item) =>
       activeCourses.some((course) => course.id === item.courseId),
@@ -96,7 +101,10 @@ function StudentDashboardContent({ user }: { user: User }) {
           ? courseLessons(continueCourse)[0]
           : undefined;
     const streak = streakInfo(state, user.id);
-    const announcements = studentAnnouncements(state, user.id);
+    const announcements =
+      user.role === "admin"
+        ? [...state.announcements].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        : studentAnnouncements(state, user.id);
     const coursesById = new Map(state.courses.map((course) => [course.id, course]));
     const bookmarks = state.bookmarks
       .filter((bookmark) => bookmark.userId === user.id)
@@ -139,7 +147,7 @@ function StudentDashboardContent({ user }: { user: User }) {
       pendingPurchases,
       rejectedPurchases,
     };
-  }, [state, user.id]);
+  }, [state, user.id, user.role]);
 
   const {
     activeCourses,

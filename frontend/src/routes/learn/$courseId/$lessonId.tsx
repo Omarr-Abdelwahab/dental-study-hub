@@ -75,7 +75,7 @@ function LessonPage() {
 
   const handleProgress = useCallback(
     (positionSec: number, percent: number, watchedDeltaSec: number) => {
-      if (!canUseMaterials || user?.role !== "student") return;
+      if (!canUseMaterials || !user) return;
       saveProgress({
         courseId,
         lessonId,
@@ -84,7 +84,7 @@ function LessonPage() {
         watchedDeltaSec,
       });
     },
-    [canUseMaterials, courseId, lessonId, saveProgress, user?.role],
+    [canUseMaterials, courseId, lessonId, saveProgress, user],
   );
 
   if (!hydrated) return <FullPageLoading label="Loading lesson access…" />;
@@ -297,7 +297,7 @@ function LessonPage() {
                   <Clock3 className="size-4 text-brand-foreground" /> {lesson.durationMin} minutes
                 </p>
               </div>
-              {user?.role === "student" && activeAccess && (
+              {user && activeAccess && (
                 <Button
                   variant={bookmarked ? "default" : "outline"}
                   onClick={async () => {
@@ -398,7 +398,7 @@ function LessonPage() {
                   <LessonQuiz
                     courseId={course.id}
                     lesson={lesson}
-                    enabled={canUseMaterials && user?.role === "student"}
+                    enabled={Boolean(canUseMaterials && user)}
                   />
                 </TabsContent>
               )}

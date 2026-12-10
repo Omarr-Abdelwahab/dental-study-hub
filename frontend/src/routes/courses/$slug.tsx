@@ -66,36 +66,41 @@ function CourseDetailsPage() {
   const preview = lessons.find((lesson) => lesson.isPreview);
   const enrolled = isEnrolled(state, user?.id ?? null, course.id);
   const active = isAccessActive(course);
+  const hasAccess = user?.role === "admin" || (enrolled && active);
   const status = courseStatus(course);
   const progress = user ? courseProgressPercent(state, user.id, course) : 0;
   const last = user ? lastActivityInCourse(state, user.id, course) : undefined;
   const targetLesson = last?.lessonId ?? lessons[0]?.id ?? "";
 
-  const cta =
-    enrolled && active ? (
-      <Button size="lg" className="h-12 w-full text-base" asChild>
-        <Link
-          to="/learn/$courseId/$lessonId"
-          params={{ courseId: course.id, lessonId: targetLesson }}
-        >
-          {progress ? `Continue course · ${progress}%` : "Start course"} <ArrowRight />
-        </Link>
-      </Button>
-    ) : status === "open" ? (
-      <Button size="lg" className="h-12 w-full text-base" asChild>
-        <Link to="/checkout/$courseId" params={{ courseId: course.id }}>
-          Enroll now <ArrowRight />
-        </Link>
-      </Button>
-    ) : (
-      <Button size="lg" className="h-12 w-full" disabled>
-        {status === "upcoming"
-          ? "Enrollment opens soon"
-          : status === "expired"
-            ? "Course access ended"
-            : "Enrollment closed"}
-      </Button>
-    );
+  const cta = hasAccess ? (
+    <Button size="lg" className="h-12 w-full text-base" asChild>
+      <Link
+        to="/learn/$courseId/$lessonId"
+        params={{ courseId: course.id, lessonId: targetLesson }}
+      >
+        {user?.role === "admin"
+          ? "Open course"
+          : progress
+            ? `Continue course · ${progress}%`
+            : "Start course"}{" "}
+        <ArrowRight />
+      </Link>
+    </Button>
+  ) : status === "open" ? (
+    <Button size="lg" className="h-12 w-full text-base" asChild>
+      <Link to="/checkout/$courseId" params={{ courseId: course.id }}>
+        Enroll now <ArrowRight />
+      </Link>
+    </Button>
+  ) : (
+    <Button size="lg" className="h-12 w-full" disabled>
+      {status === "upcoming"
+        ? "Enrollment opens soon"
+        : status === "expired"
+          ? "Course access ended"
+          : "Enrollment closed"}
+    </Button>
+  );
 
   return (
     <PublicPage>

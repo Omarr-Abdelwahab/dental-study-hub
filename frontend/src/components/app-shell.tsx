@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ChevronDown,
+  GraduationCap,
   LayoutDashboard,
   LoaderCircle,
   LogOut,
@@ -111,6 +112,13 @@ export function AppHeader() {
           <div className="hidden items-center gap-2 lg:flex">
             {user ? (
               <>
+                {user.role === "admin" && (
+                  <Button variant="ghost" asChild>
+                    <Link to="/dashboard">
+                      <GraduationCap /> My learning
+                    </Link>
+                  </Button>
+                )}
                 <Button variant="ghost" asChild>
                   <Link to={user.role === "admin" ? "/admin" : "/dashboard"}>
                     <LayoutDashboard />
@@ -178,6 +186,16 @@ export function AppHeader() {
                 <div className="my-3 border-t" />
                 {user ? (
                   <>
+                    {user.role === "admin" && (
+                      <SheetClose asChild>
+                        <Link
+                          to="/dashboard"
+                          className="flex items-center gap-2 rounded-lg px-3 py-2.5 font-semibold text-navy hover:bg-accent"
+                        >
+                          <GraduationCap className="size-4" /> My learning
+                        </Link>
+                      </SheetClose>
+                    )}
                     <SheetClose asChild>
                       <Link
                         to={user.role === "admin" ? "/admin" : "/dashboard"}
