@@ -734,12 +734,23 @@ export function LessonContentEditor({
             </Button>
             <Button
               type="button"
-              size="icon"
-              variant="ghost"
-              aria-label="Remove content item"
+              size={item.type === "kinescope-video" ? "sm" : "icon"}
+              variant={item.type === "kinescope-video" ? "outline" : "ghost"}
+              aria-label={
+                item.type === "slide"
+                  ? `Remove slide ${item.page}`
+                  : item.placement === "overlay"
+                    ? `Remove ${item.title} from slide ${item.slidePage ?? 1}`
+                    : `Remove ${item.title}`
+              }
               onClick={() => onChange(items.filter((current) => current.id !== item.id))}
             >
               <Trash2 />
+              {item.type === "kinescope-video"
+                ? item.placement === "overlay"
+                  ? "Remove from slide"
+                  : "Remove video"
+                : null}
             </Button>
           </div>
         ))}
