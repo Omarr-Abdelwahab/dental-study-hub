@@ -61,12 +61,14 @@ export function CourseSlideViewer({
   const viewportRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const renderTaskRef = useRef<RenderTask | null>(null);
+  const progressCallbackRef = useRef(onProgress);
   const [document, setDocument] = useState<PDFDocumentProxy | null>(null);
   const [pageCount, setPageCount] = useState(1);
   const [index, setIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(false);
+  progressCallbackRef.current = onProgress;
   const sequence = useMemo<LessonContentItem[]>(
     () =>
       contentItems?.length
@@ -171,8 +173,9 @@ export function CourseSlideViewer({
     return () => globalThis.document.removeEventListener("fullscreenchange", listener);
   }, []);
   useEffect(() => {
-    if (sequence.length) onProgress?.(index + 1, ((index + 1) / sequence.length) * 100, 0);
-  }, [index, onProgress, sequence.length]);
+    if (sequence.length)
+      progressCallbackRef.current?.(index + 1, ((index + 1) / sequence.length) * 100, 0);
+  }, [index, sequence.length]);
 
   const goTo = (next: number) => setIndex(Math.min(sequence.length - 1, Math.max(0, next)));
   const toggleFullscreen = async () =>

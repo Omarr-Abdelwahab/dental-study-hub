@@ -62,6 +62,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
   const repository = useMemo(() => (supabase ? new SupabaseAppRepository(supabase) : null), []);
   const progressTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
   const progressSequences = useRef(new Map<string, number>());
+  const progressSnapshots = useRef(new Map<string, LessonProgress>());
   const reloadSequence = useRef(0);
 
   const reload = useCallback(
@@ -69,6 +70,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       const sequence = ++reloadSequence.current;
       if (!repository) {
         if (sequence === reloadSequence.current) {
+          progressSnapshots.current.clear();
           setState(catalogState());
           setHydrated(true);
         }
@@ -76,7 +78,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       }
       try {
         const next = await repository.load(userId);
-        if (sequence === reloadSequence.current) setState(next);
+        if (sequence === reloadSequence.current) {
+          progressSnapshots.current = new Map(
+            next.progress.map((item) => [`${item.userId}:${item.lessonId}`, item]),
+          );
+          setState(next);
+        }
       } catch (error) {
         console.error("Failed to load application data", error);
       } finally {
@@ -217,9 +224,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
       },
       saveProgress({ courseId, lessonId, positionSec, percent, watchedDeltaSec }) {
         if (!user || !repository) return;
-        const existing = state.progress.find(
-          (item) => item.userId === user.id && item.lessonId === lessonId,
-        );
+        const key = `${user.id}:${lessonId}`;
+        const existing =
+          progressSnapshots.current.get(key) ??
+          state.progress.find((item) => item.userId === user.id && item.lessonId === lessonId);
         const next: LessonProgress = {
           userId: user.id,
           courseId,
@@ -230,6 +238,10 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
           completed: existing?.completed ?? false,
           updatedAt: new Date().toISOString(),
         };
+        // Player callbacks can arrive more quickly than React commits state.
+        // Keep a synchronous snapshot so watched-time deltas always build on
+        // the latest value instead of a stale render closure.
+        progressSnapshots.current.set(key, next);
         setState((prev) => ({
           ...prev,
           progress: existing
@@ -238,7 +250,6 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
               )
             : [...prev.progress, next],
         }));
-        const key = `${user.id}:${lessonId}`;
         const sequence = (progressSequences.current.get(key) ?? 0) + 1;
         progressSequences.current.set(key, sequence);
         const prior = progressTimers.current.get(key);
@@ -251,6 +262,7 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
               .saveProgress(next)
               .then((saved) => {
                 if (progressSequences.current.get(key) !== sequence) return;
+                progressSnapshots.current.set(key, saved);
                 setState((prev) => ({
                   ...prev,
                   progress: prev.progress.map((item) =>
@@ -266,30 +278,32 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         if (!user || !repository) return { ok: false, error: "Please sign in first." };
         try {
           const evaluation = await repository.submitQuiz(user.id, courseId, lessonId, answers);
-          setState((prev) => {
-            const existing = prev.progress.find(
+          const key = `${user.id}:${lessonId}`;
+          const existing =
+            progressSnapshots.current.get(key) ??
+            state.progress.find((item) => item.userId === user.id && item.lessonId === lessonId);
+          const progress: LessonProgress = {
+            userId: user.id,
+            courseId,
+            lessonId,
+            lastPositionSec: existing?.lastPositionSec ?? 0,
+            watchedSec: existing?.watchedSec ?? 0,
+            percent: evaluation.attempt.passed ? 100 : (existing?.percent ?? 0),
+            completed: Boolean(existing?.completed || evaluation.attempt.passed),
+            updatedAt: evaluation.attempt.takenAt,
+          };
+          progressSnapshots.current.set(key, progress);
+          setState((prev) => ({
+            ...prev,
+            attempts: [...prev.attempts, evaluation.attempt],
+            progress: prev.progress.some(
               (item) => item.userId === user.id && item.lessonId === lessonId,
-            );
-            const progress: LessonProgress = {
-              userId: user.id,
-              courseId,
-              lessonId,
-              lastPositionSec: existing?.lastPositionSec ?? 0,
-              watchedSec: existing?.watchedSec ?? 0,
-              percent: evaluation.attempt.passed ? 100 : (existing?.percent ?? 0),
-              completed: Boolean(existing?.completed || evaluation.attempt.passed),
-              updatedAt: evaluation.attempt.takenAt,
-            };
-            return {
-              ...prev,
-              attempts: [...prev.attempts, evaluation.attempt],
-              progress: existing
-                ? prev.progress.map((item) =>
-                    item.userId === user.id && item.lessonId === lessonId ? progress : item,
-                  )
-                : [...prev.progress, progress],
-            };
-          });
+            )
+              ? prev.progress.map((item) =>
+                  item.userId === user.id && item.lessonId === lessonId ? progress : item,
+                )
+              : [...prev.progress, progress],
+          }));
           return { ok: true, evaluation };
         } catch (error) {
           return { ok: false, error: message(error) };

@@ -52,6 +52,11 @@ function lessonHasVideo(payload: unknown, videoId: string): boolean {
 export const Route = createFileRoute("/api/kinescope/drm")({
   server: {
     handlers: {
+      GET: () =>
+        new Response(null, {
+          status: 405,
+          headers: { Allow: "POST", "Cache-Control": "no-store" },
+        }),
       POST: async ({ request }) => {
         const configuredBasic = serverEnv("KINESCOPE_DRM_BASIC_AUTH");
         if (
