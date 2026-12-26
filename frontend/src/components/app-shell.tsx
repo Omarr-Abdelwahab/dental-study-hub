@@ -77,9 +77,6 @@ function NavLinks({ mobile = false }: { mobile?: boolean }) {
       <Link to="/free-snippets" className={cls} activeProps={{ className: `${cls} text-navy` }}>
         Free snippets
       </Link>
-      <Link to="/drm-test" className={cls} activeProps={{ className: `${cls} text-navy` }}>
-        DRM test
-      </Link>
       <a href="/#how-it-works" className={cls}>
         How it works
       </a>
@@ -282,7 +279,15 @@ export function AppFooter() {
           </p>
           <div className="mt-4 grid gap-2.5 text-sm text-white/68">
             <a href={`mailto:${brand.supportEmail}`} className="hover:text-white">
-              Contact support
+              Email support
+            </a>
+            <a
+              href={brand.whatsAppUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-white"
+            >
+              WhatsApp support · <bdi dir="ltr">{brand.supportPhone}</bdi>
             </a>
             <Link to="/privacy" className="hover:text-white">
               Privacy policy

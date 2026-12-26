@@ -1,36 +1,67 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeft,
-  ArrowUpLeft,
   Check,
   GraduationCap,
   Heart,
-  Images,
   MapPin,
+  Maximize2,
   MessageCircle,
   Play,
+  Quote,
   Sparkles,
   UserRound,
   UsersRound,
 } from "lucide-react";
 
 import heroStudy from "@/assets/hero-study.jpg";
+import trainingLab from "@/assets/training-lab.jpg";
+import trainingStations from "@/assets/training-stations.jpg";
 import { PublicPage } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { brand } from "@/config/brand";
 
 const feedback = [
   {
-    image: "/student-feedback/exam-support.jpeg",
-    alt: "رسالة من طالبة عن فائدة الكورس قبل الامتحانات والتزام دكتورة سلمى",
+    title: "فهمت الموضوع وربطت النقط ببعض",
+    paragraphs: [
+      "الشرح حلو جدا وسهل يتفهم وخلاني اربط نقط ببعض كانت مخليني مش عارف افهم الموضوع",
+      "السيشنز ممتازة واتعلمت فيها كتير وميزتها ان الاخطاء الصغيرة اللي بتتعمل ومبتعرفش ايه سبب ان شغلك بايظ بتتشاف عطول وبتتصلح و د سلمى انسانة محترمة وشرحها جميل جدا ومجتهدة",
+    ],
   },
   {
-    image: "/student-feedback/supportive-teaching.svg",
-    alt: "رسالة من طالبة عن أمانة دكتورة سلمى واستفادتها من التدريب العملي",
+    title: "شرح خطوة بخطوة",
+    paragraphs: [
+      "ال sessions كانت حلوة و مفيدة جداً و شرح الدكتورة كان تحفه و بنفهم وحدة وحدة و بالراحة",
+    ],
   },
   {
-    image: "/student-feedback/useful-and-enjoyable.jpeg",
-    alt: "رسالة من طالبة عن شرح دكتورة سلمى المفيد والممتع",
+    title: "تحسّن في الشغل العملي",
+    paragraphs: [
+      "والله الدكتوره كانت من اروع مايكون معانا وكانت بتعلمنا بامانه وعمرها مافرطت معانا بمعلومه وانا شخصيا استفدت جدا منها وبقيت بطلع شغل تحفه",
+    ],
+  },
+  {
+    title: "مساعدة قبل الامتحانات",
+    paragraphs: [
+      "الكورس كان مفيد الصراحه وساعدني جدا قبل الامتحانات",
+      "وبالنسبة لدكتور سلمى فا هيه فوق الممتازه وهاديه في الشرح و ملتزمه في المواعيد جدا",
+    ],
+  },
+  {
+    title: "شرح مفيد وممتع",
+    paragraphs: [
+      "دكتور سلمى كانت اكثر من رائعه وشرحها مفيد جداً وممتع انا بجد استفدت منها جدا شكرا لحضرتها دايما💗💗",
+    ],
+  },
+  {
+    title: "تجربة السيشنز",
+    paragraphs: ["Laa helw awiii w sessions kowaiesaa gedan 💗"],
+  },
+  {
+    title: "دعم عمل فرق",
+    paragraphs: ["3ayza ashokerek 3ala ur help el sana el fatet begadd kan far2a ma3aya awyy"],
   },
 ];
 
@@ -48,6 +79,23 @@ const sessionTypes = [
     title: "الـ Session كلها على احتياجاتك.",
     text: "نركز على الـ Topics اللي إنت محتاجها، ونمشي بالسرعة اللي تناسبك، مع اهتمام كامل بشغلك وFeedback مباشر.",
     points: ["خطة على احتياجك", "سرعتك الخاصة", "متابعة فردية"],
+  },
+];
+
+const trainingPhotos = [
+  {
+    src: trainingLab,
+    width: 1448,
+    height: 1086,
+    title: "معمل التدريب",
+    alt: "صورة واسعة لمعمل DentaHelp بتوضح محطات التدريب على جانبي الغرفة",
+  },
+  {
+    src: trainingStations,
+    width: 960,
+    height: 1280,
+    title: "محطات التطبيق العملي",
+    alt: "صورة قريبة لمجسّمات الأسنان والأدوات على محطات التدريب",
   },
 ];
 
@@ -86,7 +134,7 @@ function OfflineCoursePage() {
     <PublicPage>
       <div dir="rtl" lang="ar" className="overflow-hidden font-[Tahoma,Arial,sans-serif]">
         <section className="relative isolate overflow-hidden bg-navy text-white">
-          <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_82%_18%,oklch(0.66_0.09_196/0.25),transparent_32%),radial-gradient(circle_at_10%_90%,oklch(1_0_0/0.08),transparent_35%)]" />
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_82%_18%,color-mix(in_oklab,var(--action)_18%,transparent),transparent_32%),radial-gradient(circle_at_10%_90%,oklch(1_0_0/0.08),transparent_35%)]" />
           <div className="container-page grid min-h-[620px] items-center gap-12 py-16 lg:grid-cols-[1.05fr_.95fr] lg:py-20">
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 py-2 text-sm font-bold text-white/85">
@@ -144,7 +192,7 @@ function OfflineCoursePage() {
                     <p className="text-xs text-white/58">مساحة آمنة للتجربة</p>
                     <p className="mt-1 font-extrabold">اسأل، جرّب، واتعلم من أخطائك</p>
                   </div>
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-white">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-action text-action-foreground">
                     <Heart className="size-5" />
                   </span>
                 </div>
@@ -250,7 +298,7 @@ function OfflineCoursePage() {
           <div className="container-page grid items-center gap-10 lg:grid-cols-[.9fr_1.1fr]">
             <div className="relative mx-auto w-full max-w-md">
               <div className="aspect-[4/5] overflow-hidden rounded-[2rem] bg-navy p-7 text-white shadow-lift">
-                <div className="grid h-full place-items-center rounded-[1.5rem] border border-white/12 bg-[radial-gradient(circle_at_50%_25%,oklch(0.66_0.09_196/0.28),transparent_38%)] text-center">
+                <div className="grid h-full place-items-center rounded-[1.5rem] border border-white/12 bg-[radial-gradient(circle_at_50%_25%,color-mix(in_oklab,var(--action)_18%,transparent),transparent_38%)] text-center">
                   <div>
                     <img
                       src="/denta-help-logo.png"
@@ -285,88 +333,109 @@ function OfflineCoursePage() {
           </div>
         </section>
 
-        <section className="bg-navy py-16 text-white sm:py-20">
+        <section
+          id="student-feedback"
+          aria-labelledby="student-feedback-title"
+          className="scroll-mt-24 bg-navy py-16 text-white sm:py-20"
+        >
           <div className="container-page">
             <div className="mx-auto max-w-2xl text-center">
-              <span className="text-sm font-extrabold text-brand-foreground">04 — كلام الطلبة</span>
-              <h2 className="mt-3 text-3xl font-black sm:text-4xl">تجربة الطلبة معانا</h2>
-              <p className="mt-4 text-lg text-white/66">
-                مش لازم تاخد كلامنا بس، شوف تجربتهم بنفسك!
-              </p>
+              <Quote className="mx-auto size-8 text-brand-foreground" aria-hidden="true" />
+              <h2 id="student-feedback-title" className="mt-4 text-3xl font-black sm:text-4xl">
+                آراء الطلبة عن التدريب
+              </h2>
             </div>
-            <div className="mx-auto mt-10 grid max-w-6xl items-stretch gap-5 md:grid-cols-3">
+            <div className="mx-auto mt-10 grid max-w-6xl gap-4 md:grid-cols-2 lg:grid-cols-3">
               {feedback.map((item, index) => (
-                <a
-                  key={item.image}
-                  href={item.image}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`group flex flex-col overflow-hidden rounded-2xl border border-white/12 bg-white/7 p-2 transition hover:-translate-y-1 hover:border-primary/50 ${index === 1 ? "md:translate-y-7 md:hover:translate-y-6" : ""}`}
+                <article
+                  key={item.title}
+                  className={
+                    index === 0
+                      ? "rounded-3xl border border-white/20 bg-white/12 p-5 sm:p-8 md:col-span-2 lg:col-span-3"
+                      : "rounded-2xl border border-white/12 bg-white/7 p-5 sm:p-6"
+                  }
                 >
-                  <span className="flex aspect-video items-center overflow-hidden rounded-xl bg-[#f8f5ed]">
-                    <img
-                      src={item.image}
-                      alt={item.alt}
-                      loading="lazy"
-                      className="size-full object-contain"
-                    />
-                  </span>
-                  <span className="mt-auto flex items-center justify-between px-3 py-3 text-xs font-bold text-white/65">
-                    Feedback حقيقي من طالب <ArrowUpLeft className="size-4" />
-                  </span>
-                </a>
+                  <h3 className="text-base font-extrabold text-brand-foreground">{item.title}</h3>
+                  <blockquote className="mt-3 max-w-3xl space-y-2 text-base leading-8 text-white/90">
+                    {item.paragraphs.map((paragraph) => (
+                      <p key={paragraph} dir="auto" className="text-start">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </blockquote>
+                </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="py-16 sm:py-20">
-          <div className="container-page grid items-center gap-10 lg:grid-cols-2">
-            <div>
-              <span className="text-sm font-extrabold text-brand-foreground">
-                05 — مكان التدريب
-              </span>
-              <h2 className="mt-3 text-3xl font-black text-navy sm:text-4xl">
-                تعالى شوف المكان بنفسك!
+        <section aria-labelledby="training-space-title" className="bg-secondary/30 py-16 sm:py-20">
+          <div className="container-page mx-auto max-w-6xl">
+            <div className="max-w-2xl">
+              <h2 id="training-space-title" className="text-3xl font-black text-navy sm:text-4xl">
+                شوف مكان التدريب من جوّه
               </h2>
               <p className="mt-4 text-lg leading-8 text-muted-foreground">
-                مساحة مريحة ومجهزة علشان تركز في التدريب وتاخد وقتك في التطبيق.
+                هنا هتطبّق بإيدك على مجسّمات الأسنان، في محطات مجهّزة للتدريب العملي.
               </p>
-              <div className="mt-7 rounded-2xl border bg-card p-5 shadow-card">
-                <div className="flex items-start gap-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary">
-                    <MapPin className="size-5" />
-                  </span>
-                  <div>
-                    <p className="font-black text-navy">عنوان مكان التدريب</p>
-                    <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                      ابعتلنا على WhatsApp وهنتبعتلك العنوان الدقيق والـ Google Maps location.
-                    </p>
-                  </div>
-                </div>
-                <Button variant="outline" asChild className="mt-5 w-full rounded-xl">
-                  <a href={brand.trainingMapUrl || whatsAppHref} target="_blank" rel="noreferrer">
-                    {brand.trainingMapUrl ? "افتح على Google Maps" : "اطلب الـ Location"}
-                    <ArrowLeft />
-                  </a>
-                </Button>
-              </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              {["مساحة التدريب", "الأدوات والـ Facilities", "جو مريح للتعلّم"].map(
-                (label, index) => (
-                  <div
-                    key={label}
-                    className={`grid min-h-40 place-items-center rounded-2xl border bg-secondary/55 p-5 text-center ${index === 0 ? "col-span-2 min-h-52" : ""}`}
+            <div className="mt-8 grid gap-4 sm:grid-cols-[16fr_9fr]">
+              {trainingPhotos.map(({ src, width, height, title, alt }) => (
+                <Dialog key={src}>
+                  <DialogTrigger asChild>
+                    <button
+                      type="button"
+                      aria-label={`تكبير صورة ${title}`}
+                      className="group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden rounded-3xl bg-navy text-start text-white shadow-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:aspect-auto sm:first:aspect-[4/3]"
+                    >
+                      <img
+                        src={src}
+                        width={width}
+                        height={height}
+                        alt={alt}
+                        loading="lazy"
+                        decoding="async"
+                        className="absolute inset-0 size-full object-cover object-[center_65%] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+                      />
+                      <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-linear-to-t from-black/90 to-transparent px-4 pb-4 pt-12 sm:px-5 sm:pb-5">
+                        <span className="text-base font-black sm:text-lg">{title}</span>
+                        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-black/45 ring-1 ring-white/35">
+                          <Maximize2 className="size-4" aria-hidden="true" />
+                        </span>
+                      </span>
+                    </button>
+                  </DialogTrigger>
+                  <DialogContent
+                    aria-describedby={undefined}
+                    dir="rtl"
+                    lang="ar"
+                    className="w-[calc(100%_-_2rem)] max-w-5xl rounded-2xl p-3 sm:p-4"
                   >
-                    <div>
-                      <Images className="mx-auto size-7 text-primary/65" />
-                      <p className="mt-3 text-sm font-bold text-navy">{label}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">الصورة هتضاف هنا</p>
-                    </div>
-                  </div>
-                ),
-              )}
+                    <DialogTitle className="px-8 text-center text-navy">{title}</DialogTitle>
+                    <img
+                      src={src}
+                      width={width}
+                      height={height}
+                      alt={alt}
+                      className="mx-auto h-auto max-h-[75dvh] w-auto max-w-full rounded-xl object-contain"
+                    />
+                  </DialogContent>
+                </Dialog>
+              ))}
+            </div>
+            <div className="mt-5 flex flex-col gap-4 rounded-2xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+              <div className="flex items-center gap-3">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary">
+                  <MapPin className="size-5" aria-hidden="true" />
+                </span>
+                <p className="font-black text-navy">عنوان مكان التدريب</p>
+              </div>
+              <Button variant="outline" asChild className="rounded-xl">
+                <a href={brand.trainingMapUrl || whatsAppHref} target="_blank" rel="noreferrer">
+                  {brand.trainingMapUrl ? "افتح على Google Maps" : "اطلب العنوان على واتساب"}
+                  <ArrowLeft />
+                </a>
+              </Button>
             </div>
           </div>
         </section>

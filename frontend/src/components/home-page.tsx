@@ -1,15 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  BookOpen,
-  Check,
-  Clock3,
-  ExternalLink,
-  FileText,
-  MessageCircleHeart,
-  Play,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, BookOpen, Check, Clock3, FileText, Play, ShieldCheck } from "lucide-react";
 
 import { PublicPage, SectionHeading } from "@/components/app-shell";
 import { CourseCard } from "@/components/course-card";
@@ -27,41 +17,11 @@ const studyNeeds = [
     to: "/courses" as const,
   },
   {
-    icon: Clock3,
-    prompt: "My exam is getting close",
-    answer: "Structured revision at your pace",
-    action: "Build a study path",
-    to: "/courses" as const,
-  },
-  {
     icon: Play,
     prompt: "I want to try the teaching first",
     answer: "Free slides and snippets",
     action: "Open free previews",
     to: "/free-snippets" as const,
-  },
-];
-
-const studentFeedback = [
-  {
-    image: "/student-feedback/clear-step-by-step.jpeg",
-    alt: "Student message saying the sessions were useful and explained clearly step by step",
-    highlight: "Clear, step-by-step teaching",
-  },
-  {
-    image: "/student-feedback/useful-and-enjoyable.jpeg",
-    alt: "Student message praising Dr Salma's useful and enjoyable teaching",
-    highlight: "Useful and enjoyable",
-  },
-  {
-    image: "/student-feedback/exam-support.jpeg",
-    alt: "Student message saying the course helped greatly before exams",
-    highlight: "Helpful before exams",
-  },
-  {
-    image: "/student-feedback/clinical-improvement.jpeg",
-    alt: "Student message explaining how the sessions connected concepts and corrected clinical mistakes",
-    highlight: "Theory connected to practice",
   },
 ];
 
@@ -93,7 +53,7 @@ function CourseInterfacePreview() {
                 className="size-9 rounded-lg object-cover"
               />
               <div>
-                <p className="text-[10px] font-extrabold uppercase tracking-[0.13em] text-brand-foreground">
+                <p className="text-[10px] font-extrabold uppercase tracking-[0.13em] text-accent-foreground">
                   Course
                 </p>
                 <p className="text-sm font-extrabold text-navy">Fixed Prosthodontics</p>
@@ -115,7 +75,7 @@ function CourseInterfacePreview() {
           <div className="p-4 sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-brand-foreground">
+                <p className="text-xs font-extrabold uppercase tracking-[0.15em] text-accent-foreground">
                   Clinical slide guide
                 </p>
                 <p className="mt-1.5 text-xl font-extrabold text-navy sm:text-3xl">
@@ -153,9 +113,9 @@ function CourseInterfacePreview() {
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2 text-xs font-bold text-muted-foreground">
-                <ShieldCheck className="size-4 text-brand-foreground" /> Preview before you enroll
+                <ShieldCheck className="size-4 text-accent-foreground" /> Preview before you enroll
               </span>
-              <span className="inline-flex items-center gap-2 text-sm font-extrabold text-brand-foreground">
+              <span className="inline-flex items-center gap-2 text-sm font-extrabold text-accent-foreground">
                 Continue lesson <ArrowRight className="size-4" />
               </span>
             </div>
@@ -242,12 +202,12 @@ export function CompactHomePage() {
           </div>
 
           <div className="mx-auto mt-10 max-w-5xl rounded-[2rem] bg-navy p-3 shadow-lift sm:p-5">
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-2">
               {studyNeeds.map(({ icon: Icon, prompt, answer, action, to }) => (
                 <Link
                   key={prompt}
                   to={to}
-                  className="group flex min-h-44 flex-col rounded-2xl border border-white/10 bg-white/[0.06] p-5 text-left text-white transition duration-300 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.11] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+                  className="group flex min-h-44 flex-col rounded-2xl border border-white/10 bg-white/[0.06] p-5 text-left text-white transition duration-300 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.11] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
                 >
                   <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white/10 text-brand-foreground transition group-hover:bg-white/15">
                     <Icon className="size-5" />
@@ -307,67 +267,6 @@ export function CompactHomePage() {
               </p>
             </div>
           )}
-        </div>
-      </section>
-
-      <section className="relative overflow-hidden border-y bg-navy py-16 text-white sm:py-20">
-        <div className="pointer-events-none absolute -left-20 top-12 size-72 rounded-full bg-primary/12 blur-3xl" />
-        <div className="pointer-events-none absolute -right-24 bottom-0 size-80 rounded-full bg-brand-foreground/8 blur-3xl" />
-        <div className="container-page relative grid gap-10 lg:grid-cols-[.7fr_1.3fr] lg:items-start lg:gap-14">
-          <div className="lg:sticky lg:top-28">
-            <div className="grid size-12 place-items-center rounded-2xl bg-white/10 text-brand-foreground ring-1 ring-white/10">
-              <MessageCircleHeart className="size-5" />
-            </div>
-            <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.18em] text-brand-foreground">
-              Real student feedback
-            </p>
-            <h2 className="mt-3 text-3xl font-extrabold tracking-[-0.035em] sm:text-4xl">
-              Clear explanations that stay with you.
-            </h2>
-            <p className="mt-4 max-w-lg leading-7 text-white/66">
-              Honest messages from dental students who studied with Denta Help and applied that
-              confidence in exams and clinical work.
-            </p>
-            <Button asChild className="mt-7">
-              <Link to="/courses">
-                Explore the courses <ArrowRight />
-              </Link>
-            </Button>
-          </div>
-
-          <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0">
-            {studentFeedback.map((feedback) => (
-              <figure
-                key={feedback.image}
-                className="group w-[82vw] max-w-sm shrink-0 snap-center overflow-hidden rounded-2xl border border-white/12 bg-white/[0.07] p-2.5 shadow-2xl shadow-black/15 transition duration-300 hover:-translate-y-1 hover:border-primary/45 hover:bg-white/[0.1] sm:w-auto sm:max-w-none"
-              >
-                <a
-                  href={feedback.image}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block overflow-hidden rounded-xl bg-[#f7f4ed] ring-1 ring-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
-                  aria-label={`Open full-size student feedback: ${feedback.highlight}`}
-                >
-                  <img
-                    src={feedback.image}
-                    alt={feedback.alt}
-                    loading="lazy"
-                    className="h-auto w-full transition duration-500 group-hover:scale-[1.01]"
-                  />
-                </a>
-                <figcaption className="flex items-center justify-between gap-4 px-2 pb-1 pt-3.5">
-                  <div>
-                    <p className="text-sm font-bold text-white">{feedback.highlight}</p>
-                    <p className="mt-0.5 text-xs text-white/50">Message from a dental student</p>
-                  </div>
-                  <ExternalLink
-                    className="size-4 shrink-0 text-brand-foreground/65"
-                    aria-hidden="true"
-                  />
-                </figcaption>
-              </figure>
-            ))}
-          </div>
         </div>
       </section>
 
