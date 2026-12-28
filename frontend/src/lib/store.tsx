@@ -95,25 +95,29 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const timers = progressTimers.current;
-    const authTimers = new Set<ReturnType<typeof setTimeout>>();
+    let authTimer: ReturnType<typeof setTimeout> | undefined;
     if (!supabase) {
       void reload(null);
       return;
     }
-    void supabase.auth
-      .getSession()
-      .then(({ data }) => reload(data.session?.user.id ?? null))
-      .catch((error: unknown) => console.error("Failed to restore the session", error));
+    // INITIAL_SESSION also covers restoration. Keep protected routes loading
+    // while the new account's data replaces the previous session.
+    let activeUserId: string | null = null;
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      const timer = setTimeout(() => {
-        authTimers.delete(timer);
-        void reload(session?.user.id ?? null);
-      }, 0);
-      authTimers.add(timer);
+      const userId = session?.user.id ?? null;
+      if (userId !== activeUserId) {
+        activeUserId = userId;
+        reloadSequence.current++;
+        progressSnapshots.current.clear();
+        setState(catalogState());
+        setHydrated(false);
+      }
+      clearTimeout(authTimer);
+      authTimer = setTimeout(() => void reload(userId), 0);
     });
     return () => {
       data.subscription.unsubscribe();
-      for (const timer of authTimers) clearTimeout(timer);
+      clearTimeout(authTimer);
       for (const timer of timers.values()) clearTimeout(timer);
       timers.clear();
     };

@@ -13,7 +13,7 @@
     "format": "node ../node_modules/prettier/bin/prettier.cjs --write .",
     "typecheck": "node ../node_modules/typescript/bin/tsc --noEmit",
     "test": "node ../scripts/validate-content.mjs",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build && node ../scripts/check-login-bundle.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

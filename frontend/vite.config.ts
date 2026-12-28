@@ -9,25 +9,13 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 export default defineConfig({
   vite: {
     build: {
-      // The largest client entry is ~501 kB minified (~151 kB gzip) after vendor splitting.
-      // Keep the warning threshold tight enough to catch meaningful regressions.
+      // Let Rolldown split UI, router and Supabase dependencies automatically.
+      // Forcing these groups creates cycles that crash the app before hydration.
       chunkSizeWarningLimit: 510,
       rolldownOptions: {
         output: {
           codeSplitting: {
             groups: [
-              {
-                name: "supabase-vendor",
-                test: /node_modules[\\/]@supabase/,
-                priority: 30,
-                includeDependenciesRecursively: false,
-              },
-              {
-                name: "router-vendor",
-                test: /node_modules[\\/]@tanstack/,
-                priority: 25,
-                includeDependenciesRecursively: false,
-              },
               {
                 name: "validation-vendor",
                 test: /node_modules[\\/]zod/,
@@ -38,12 +26,6 @@ export default defineConfig({
                 name: "react-vendor",
                 test: /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/,
                 priority: 20,
-                includeDependenciesRecursively: false,
-              },
-              {
-                name: "ui-vendor",
-                test: /node_modules[\\/](?:@radix-ui|lucide-react|sonner)[\\/]/,
-                priority: 15,
                 includeDependenciesRecursively: false,
               },
             ],
